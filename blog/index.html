@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,34 +19,37 @@
 <link rel="icon" href="../assets/laplace/favicon.ico?v=2" sizes="32x32">
 <link rel="icon" href="../assets/laplace/favicon-96.png?v=2" type="image/png" sizes="96x96">
 <link rel="apple-touch-icon" href="../assets/laplace/apple-touch-icon.png?v=2">
-<script>(function(){try{var t=localStorage.getItem('cb-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
+<script>(function(){try{var t=localStorage.getItem('cb2-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Geist:wght@400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../style.css?v=12">
-<link rel="stylesheet" href="blog.css?v=4">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;450;500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=13">
+<link rel="stylesheet" href="blog.css?v=5">
 </head>
 <body class="post-page">
-<div class="grain" aria-hidden="true"></div>
-<header class="top">
-  <a class="brand" href="https://laplaceresearch.org/">
-    <span class="mark" aria-hidden="true"></span>
-    <span>Laplace Research</span>
-  </a>
-  <nav aria-label="Sections">
-    <a href="../">Results</a>
-    <a href="../models/">Models</a>
-    <a href="./" aria-current="page">Blog</a>
-    <a href="../paper.pdf">Paper</a>
-    <a class="sec" href="../#method">Method</a>
-    <a class="sec" href="../#cite">Cite</a>
-    <button class="theme" type="button" aria-label="Toggle light and dark theme" title="Toggle theme">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-    </button>
-  </nav>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="header">
+  <div class="wrap header-inner">
+    <div class="brand">
+      <a href="https://laplaceresearch.org/" aria-label="Laplace Research"><span class="mark" aria-hidden="true"></span></a>
+      <a class="brand-label" href="../">ConvictionBench Blog</a>
+    </div>
+    <nav class="header-nav" aria-label="Site">
+      <a href="../">Leaderboard</a>
+      <a href="../models/">Models</a>
+      <a href="../blog/" aria-current="page">Blog</a>
+      <a href="../paper.pdf">Paper</a>
+      <a class="icon" href="https://github.com/Laplace-AI-Research/conviction" aria-label="Code on GitHub" title="Code on GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      </a>
+      <button class="icon theme" type="button" aria-label="Toggle light and dark theme" title="Toggle theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      </button>
+    </nav>
+  </div>
 </header>
 
-<div class="post-layout">
+<main id="main" class="post-layout">
   <aside class="post-rail" aria-label="Contents">
     <p class="rail-title">Contents</p>
     <ol id="toc">
@@ -193,11 +196,13 @@
       </div>
     </section>
   </article>
-</div>
+</main>
 
-<footer class="foot">
-  <span>ConvictionBench v0.1 · data CC-BY-4.0 · code Apache-2.0</span>
-  <a href="https://laplaceresearch.org/convictionbench/">Laplace Research release</a>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="footer-brand" href="https://laplaceresearch.org/"><span class="mark" aria-hidden="true"></span>Laplace Research</a>
+    <span>ConvictionBench v0.1 · data CC-BY-4.0 · code Apache-2.0 · <a href="https://laplaceresearch.org/convictionbench/">Laplace Research release</a></span>
+  </div>
 </footer>
 <script src="../model-releases.js?v=1"></script>
 <script src="blog.js?v=4"></script>

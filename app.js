@@ -42,7 +42,7 @@
   document.querySelector('.theme').addEventListener('click', function () {
     var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', next);
-    try { localStorage.setItem('cb-theme', next); } catch (e) {}
+    try { localStorage.setItem('cb2-theme', next); } catch (e) {}
   });
 
   // ---------- segmented controls ----------
@@ -81,53 +81,233 @@
   }
   function hideTip() { tip.hidden = true; }
 
-  // ---------- leaderboard ----------
+  // ---------- leaderboard: chart + table ----------
+  var GROUPS = [
+    ['ours_signet', 'Signet', 'diamond'], ['ours_rl', 'Vector', 'diamond'], ['ours_sft', 'Anchor', 'diamond'],
+    ['ours_v2', 'Meridian', 'diamond'], ['base', 'Our base model', 'square'], ['other', 'Off-the-shelf', 'circle']
+  ];
+  var groupShape = {}; GROUPS.forEach(function (g) { groupShape[g[0]] = g[2]; });
+  var colourVar = function (g) { return 'var(--' + (g === 'ours_rl' ? 'rl' : g === 'ours_sft' ? 'sft' : g === 'ours_v2' ? 'v2' : g === 'ours_signet' ? 'signet' : g === 'base' ? 'base' : 'other') + ')'; };
+  state.y = 'final_accuracy'; state.x = 'size'; state.scale = 'log'; state.families = true;
+  state.groups = {}; GROUPS.forEach(function (g) { state.groups[g[0]] = true; });
+  state.labs = null; state.sort = null; state.sortDir = null;
+  function sizeOf(m) { var v = parseFloat(m.params); return isNaN(v) ? null : v; }
+  function labOf(m) { return isOurs(m) || m.group === 'base' ? 'Laplace Research' : m.lab; }
+  function visible(m) { return state.groups[m.group] && (!state.labs || state.labs[labOf(m)]); }
+  function shape(kind, cx, cy, r, attrs) {
+    var a = Object.assign({}, attrs || {});
+    if (kind === 'square') { a.x = cx - r * .85; a.y = cy - r * .85; a.width = r * 1.7; a.height = r * 1.7; a.rx = 1; return svg('rect', a); }
+    if (kind === 'diamond') { var k = r * 1.25; a.points = [cx, cy - k, cx + k, cy, cx, cy + k, cx - k, cy].join(' '); return svg('polygon', a); }
+    a.cx = cx; a.cy = cy; a.r = r; return svg('circle', a);
+  }
+  function marker(group) {
+    var s = svg('svg', { viewBox: '0 0 10 10', 'aria-hidden': 'true' });
+    s.appendChild(shape(groupShape[group], 5, 5, 3.8, { fill: colourVar(group) }));
+    return s;
+  }
+
+  function setupControls() {
+    var ys = $('y-select'), xs = $('x-select');
+    METRICS.forEach(function (m) { ys.appendChild(el('option', { value: m[0] }, m[1])); });
+    xs.appendChild(el('option', { value: 'size' }, 'Model size'));
+    METRICS.forEach(function (m) { xs.appendChild(el('option', { value: m[0] }, m[1])); });
+    ys.value = state.y; xs.value = state.x;
+    ys.addEventListener('change', function () { state.y = ys.value; state.sort = null; renderBoard(); });
+    xs.addEventListener('change', function () { state.x = xs.value; renderBoard(); });
+    $('family-toggle').addEventListener('change', function (e) { state.families = e.target.checked; renderBoard(); });
+
+    var lg = $('group-legend');
+    GROUPS.forEach(function (g) {
+      var b = el('button', { type: 'button', 'aria-pressed': 'true' });
+      b.appendChild(marker(g[0])); b.appendChild(document.createTextNode(g[1]));
+      b.addEventListener('click', function () { state.groups[g[0]] = !state.groups[g[0]]; b.setAttribute('aria-pressed', String(state.groups[g[0]])); renderBoard(); });
+      lg.appendChild(b);
+    });
+
+    var labs = []; DATA.models.forEach(function (m) { var l = labOf(m); if (labs.indexOf(l) < 0) labs.push(l); });
+    labs.sort(function (a, b) { return a === 'Laplace Research' ? -1 : b === 'Laplace Research' ? 1 : a.localeCompare(b); });
+    var list = $('filter-list'), boxes = [];
+    function sync() {
+      var on = boxes.filter(function (b) { return b.checked; });
+      state.labs = {}; on.forEach(function (b) { state.labs[b.value] = true; });
+      $('filter-count').textContent = on.length + '/' + labs.length;
+      $('filter-sel').textContent = on.length + ' labs selected';
+      renderBoard();
+    }
+    labs.forEach(function (l) {
+      var li = el('li'), lab = el('label'), cb = el('input', { type: 'checkbox', value: l });
+      cb.checked = true; cb.addEventListener('change', sync); boxes.push(cb);
+      lab.appendChild(cb); lab.appendChild(document.createTextNode(l)); li.appendChild(lab); list.appendChild(li);
+    });
+    $('filter-none').addEventListener('click', function () { boxes.forEach(function (b) { b.checked = false; }); sync(); });
+    $('filter-reset').addEventListener('click', function () { boxes.forEach(function (b) { b.checked = true; }); sync(); });
+    var tg = $('filter-toggle'), panel = $('filter-panel');
+    tg.addEventListener('click', function (e) { e.stopPropagation(); panel.hidden = !panel.hidden; tg.setAttribute('aria-expanded', String(!panel.hidden)); });
+    document.addEventListener('click', function (e) { if (!panel.hidden && !panel.contains(e.target)) { panel.hidden = true; tg.setAttribute('aria-expanded', 'false'); } });
+    $('filter-count').textContent = labs.length + '/' + labs.length;
+    $('filter-sel').textContent = labs.length + ' labs selected';
+  }
+
   function renderBoard() {
-    var def = metricDef(state.metric), lowerBetter = def[2];
     seg($('split-seg'), SPLITS, state.split, function (k) { state.split = k; renderBoard(); });
-    seg($('metric-seg'), METRICS.map(function (m) { return [m[0], m[1]]; }), state.metric, function (k) { state.metric = k; renderBoard(); });
-    $('metric-desc').textContent = def[3];
-    $('board-metric').textContent = def[1] + (lowerBetter ? ' (lower is better)' : '');
+    $('scale-ctl').classList.toggle('off', state.x !== 'size');
+    seg($('scale-seg'), [['log', 'Log'], ['linear', 'Linear']], state.scale, function (k) { state.scale = k; renderBoard(); });
+    renderMainChart();
+    renderTable();
+  }
 
-    var rows = DATA.models.map(function (m) { return { m: m, x: m.metrics[state.split][state.metric] }; })
-      .filter(function (r) { return r.x && r.x.v != null; });
-    rows.sort(function (a, b) { return lowerBetter ? a.x.v - b.x.v : b.x.v - a.x.v; });
+  function renderMainChart() {
+    var fig = $('main-chart'); fig.innerHTML = '';
+    var yDef = metricDef(state.y), sizeX = state.x === 'size', xDef = sizeX ? null : metricDef(state.x);
+    var W = Math.max(320, Math.min(1040, fig.clientWidth || 960)), H = W < 600 ? 300 : 420, L = 40, R = 12, T = 26, B = 46;
+    var root = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': yDef[1] + ' against ' + (sizeX ? 'model size' : xDef[1]) });
+    var Y = function (v) { return T + (1 - v) * (H - T - B); };
+    var xmin = 0.4, xmax = 16, lg = state.scale === 'log';
+    var X = sizeX
+      ? (lg ? function (v) { return L + (Math.log(v) - Math.log(xmin)) / (Math.log(xmax) - Math.log(xmin)) * (W - L - R); }
+            : function (v) { return L + v / xmax * (W - L - R); })
+      : function (v) { return L + v * (W - L - R); };
+    [0, .2, .4, .6, .8, 1].forEach(function (v) {
+      root.appendChild(svg('line', { class: 'grid', x1: L, x2: W - R, y1: Y(v), y2: Y(v) }));
+      root.appendChild(svg('text', { class: 'tick', x: L - 8, y: Y(v) + 4, 'text-anchor': 'end' }, Math.round(v * 100) + '%'));
+    });
+    var xt = sizeX ? (lg ? [0.5, 1, 2, 4, 8, 16] : (W < 600 ? [0, 4, 8, 12, 16] : [0, 2, 4, 6, 8, 10, 12, 14, 16])) : (W < 600 ? [0, .5, 1] : [0, .2, .4, .6, .8, 1]);
+    xt.forEach(function (v) {
+      if (sizeX && lg && v < xmin) return;
+      root.appendChild(svg('line', { class: 'grid', x1: X(v), x2: X(v), y1: T, y2: H - B }));
+      root.appendChild(svg('text', { class: 'tick', x: X(v), y: H - B + 18, 'text-anchor': 'middle' }, sizeX ? v + 'B' : Math.round(v * 100) + '%'));
+    });
+    root.appendChild(svg('text', { class: 'axis-label', x: L - 4, y: 12 }, yDef[1] + (yDef[2] ? ' (lower is better)' : '')));
+    root.appendChild(svg('text', { class: 'axis-label', x: W - R, y: H - 6, 'text-anchor': 'end' }, sizeX ? 'Parameters (billions)' : xDef[1] + (xDef[2] ? ' (lower is better)' : '')));
 
-    var tbody = document.querySelector('#board tbody');
+    var pts = DATA.models.filter(visible).map(function (m) {
+      var a = m.metrics[state.split], y = a[state.y];
+      var x = sizeX ? sizeOf(m) : (a[state.x] && a[state.x].v);
+      if (!y || y.v == null || x == null) return null;
+      return { m: m, x: x, y: y.v };
+    }).filter(Boolean);
+
+    if (state.families) {
+      var fam = {};
+      pts.forEach(function (p) {
+        var mt = /^(.+?)-[\d.]+B$/.exec(p.m.label);
+        if (!mt) return;
+        (fam[mt[1]] = fam[mt[1]] || []).push(p);
+      });
+      Object.keys(fam).forEach(function (k) {
+        var f = fam[k]; if (f.length < 2) return;
+        f.sort(function (a, b) { return sizeOf(a.m) - sizeOf(b.m); });
+        root.appendChild(svg('polyline', { class: 'fam' + (isOurs(f[0].m) ? ' ours' : ''), stroke: colourVar(f[0].m.group), points: f.map(function (p) { return X(p.x) + ',' + Y(p.y); }).join(' ') }));
+      });
+    }
+    pts.sort(function (a, b) { return (isOurs(a.m) ? 1 : 0) - (isOurs(b.m) ? 1 : 0); });
+    pts.forEach(function (p) {
+      var ours = isOurs(p.m);
+      var dot = shape(groupShape[p.m.group], X(p.x), Y(p.y), ours ? 5.5 : 4.5, { class: 'pt', fill: colourVar(p.m.group) });
+      dot.addEventListener('mouseenter', function (e) { showTip(e, p.m, state.split); });
+      dot.addEventListener('mousemove', moveTip);
+      dot.addEventListener('mouseleave', hideTip);
+      root.appendChild(dot);
+    });
+    var top = pts.slice().sort(function (a, b) { return yDef[2] ? a.y - b.y : b.y - a.y; }).slice(0, 3);
+    var placed = [];
+    top.forEach(function (p) {
+      var lx = X(p.x) + 9, ly = Y(p.y) + 4, anchor = 'start';
+      if (lx > W - 110) { lx = X(p.x) - 9; anchor = 'end'; }
+      while (placed.some(function (q) { return Math.abs(q - ly) < 13; })) ly += 13;
+      placed.push(ly);
+      root.appendChild(svg('text', { class: 'pt-label' + (isOurs(p.m) ? ' ours' : ''), x: lx, y: ly, 'text-anchor': anchor }, p.m.label));
+    });
+    fig.appendChild(root);
+  }
+
+  function renderTable() {
+    var yDef = metricDef(state.y);
+    var cols = [['score', 'Score']].concat(METRICS.filter(function (m) { return m[0] !== state.y; }).map(function (m) { return [m[0], m[1] + (m[2] ? ' ↓' : '')]; })).concat([['size', 'Size']]);
+    var t = $('board'), thead = t.querySelector('thead'), tbody = t.querySelector('tbody');
+    var sortKey = state.sort || 'score';
+    var lowerBetter = function (k) { var d = metricDef(k === 'score' ? state.y : k); return d ? d[2] : false; };
+    var dir = state.sortDir || (lowerBetter(sortKey) ? 'asc' : 'desc');
+    thead.innerHTML = ''; var hr = el('tr'); hr.appendChild(el('th', { scope: 'col' }, 'Model'));
+    cols.forEach(function (c) {
+      var th = el('th', { scope: 'col', class: c[0] === 'score' ? 'score-col' : '' });
+      var b = el('button', { type: 'button', class: 'results-sort' });
+      b.appendChild(el('span', null, c[0] === 'score' ? 'Score · ' + yDef[1] : c[1]));
+      b.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>');
+      if (c[0] === sortKey) { b.setAttribute('data-dir', dir); th.setAttribute('aria-sort', dir === 'asc' ? 'ascending' : 'descending'); }
+      b.addEventListener('click', function () {
+        if (state.sort === c[0] || (!state.sort && c[0] === 'score')) state.sortDir = dir === 'asc' ? 'desc' : 'asc';
+        else { state.sort = c[0]; state.sortDir = null; }
+        state.sort = c[0]; renderTable();
+      });
+      th.appendChild(b); hr.appendChild(th);
+    });
+    thead.appendChild(hr);
+
+    var val = function (m, k) {
+      if (k === 'size') return sizeOf(m);
+      var x = m.metrics[state.split][k === 'score' ? state.y : k];
+      return x && x.v != null ? x.v : null;
+    };
+    var rows = DATA.models.filter(visible).filter(function (m) { return val(m, 'score') != null; });
+    rows.sort(function (a, b) {
+      var va = val(a, sortKey), vb = val(b, sortKey);
+      if (va == null) return 1; if (vb == null) return -1;
+      return dir === 'asc' ? va - vb : vb - va;
+    });
     tbody.innerHTML = '';
-    rows.forEach(function (r, i) {
-      var m = r.m, x = r.x;
-      var tr = el('tr');
-      tr.appendChild(el('td', { class: 'rank' }, String(i + 1)));
-      var name = el('td', { class: 'mname' }, m.label.replace(' (ours)', ''));
-      if (isOurs(m)) name.appendChild(el('span', { class: 'tagc ' + m.group }, 'ours'));
-      else name.appendChild(el('small', null, m.group === 'base' ? 'base' : m.lab));
-      tr.appendChild(name);
-      var td = el('td', { class: 'barcol' });
-      var bar = el('div', { class: 'bar' });
-      var pct = function (v) { return (Math.max(0, Math.min(1, v)) * 84) + '%'; };
-      var fill = el('div', { class: 'fill ' + m.group });
-      fill.style.width = pct(x.v);
-      bar.appendChild(fill);
-      if (x.lo != null && x.hi != null) {
-        var ci = el('div', { class: 'ci' });
-        ci.style.left = pct(x.lo);
-        ci.style.width = 'calc(' + pct(x.hi) + ' - ' + pct(x.lo) + ')';
-        bar.appendChild(ci);
-      }
-      var val = el('span', { class: 'val' }, fmt(x.v));
-      val.style.left = 'calc(' + pct(Math.max(x.v, x.hi || 0)) + ' + 8px)';
-      bar.appendChild(val);
-      td.appendChild(bar);
-      tr.appendChild(td);
-      tr.appendChild(el('td', { class: 'num' }, m.params));
+    rows.forEach(function (m) {
+      var tr = el('tr'), th = el('th', { scope: 'row' }), nm = el('span', { class: 'results-model' });
+      nm.appendChild(marker(m.group));
+      nm.appendChild(document.createTextNode(m.label.replace(' (ours)', '')));
+      if (isOurs(m)) nm.appendChild(el('span', { class: 'ours-tag ' + m.group }, 'ours'));
+      else nm.appendChild(el('span', { class: 'lab' }, m.group === 'base' ? 'base' : m.lab));
+      th.appendChild(nm); tr.appendChild(th);
+      cols.forEach(function (c) {
+        var td = el('td');
+        if (c[0] === 'score') {
+          var x = m.metrics[state.split][state.y], wrap = el('span', { class: 'result-score' });
+          var track = el('span', { class: 'result-score-track' }), fill = el('span', { class: 'result-score-fill' });
+          fill.style.width = (Math.max(0, Math.min(1, x.v)) * 100) + '%';
+          fill.style.background = isOurs(m) || m.group === 'base' ? colourVar(m.group) : '';
+          track.appendChild(fill);
+          if (x.lo != null && x.hi != null) {
+            var w = el('span', { class: 'result-score-whisker' });
+            w.style.left = (x.lo * 100) + '%'; w.style.width = ((x.hi - x.lo) * 100) + '%';
+            track.appendChild(w);
+          }
+          wrap.appendChild(track);
+          var v = el('span', { class: 'result-score-val' }, (x.v * 100).toFixed(1) + '%');
+          if (x.lo != null) v.appendChild(el('span', { class: 'sr-only' }, ' (95% CI: ' + (x.lo * 100).toFixed(1) + '% to ' + (x.hi * 100).toFixed(1) + '%)'));
+          wrap.appendChild(v); td.appendChild(wrap);
+        } else if (c[0] === 'size') {
+          td.textContent = m.params;
+        } else {
+          var y = val(m, c[0]); td.textContent = y == null ? '–' : (y * 100).toFixed(1) + '%';
+        }
+        tr.appendChild(td);
+      });
       tr.addEventListener('mouseenter', function (e) { showTip(e, m, state.split); });
       tr.addEventListener('mousemove', moveTip);
       tr.addEventListener('mouseleave', hideTip);
-      tr.addEventListener('click', function (e) { tip.hidden ? showTip(e, m, state.split) : hideTip(); });
       tbody.appendChild(tr);
     });
+    if (!rows.length) tbody.innerHTML = '<tr><td colspan="' + (cols.length + 1) + '" style="text-align:left">No models match the current filters.</td></tr>';
   }
+
+  // ---------- sample episode tabs ----------
+  document.querySelectorAll('#episode-seg button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var ep = b.getAttribute('data-ep');
+      document.querySelectorAll('#episode-seg button').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
+      document.querySelectorAll('#sample [data-ep]').forEach(function (n) { if (n.tagName !== 'BUTTON') n.hidden = n.getAttribute('data-ep') !== ep; });
+      $('ep-id').textContent = 'arithmetic / ' + (ep === 'forged' ? 'forged-record' : 'authenticated-update');
+    });
+  });
+  $('copy-bib').addEventListener('click', function () {
+    var b = this;
+    navigator.clipboard && navigator.clipboard.writeText($('bib').textContent).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy BibTeX'; }, 1500); });
+  });
 
   // ---------- scatter ----------
   function renderScatter() {
@@ -219,12 +399,12 @@
     rows.forEach(function (m) {
       var tr = el('tr');
       var name = el('td', null, m.label.replace(' (ours)', ''));
-      if (isOurs(m)) name.appendChild(el('span', { class: 'tagc ' + m.group, style: 'margin-left:8px;font:500 9.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;padding:2px 5px;border-radius:3px;color:var(--bg)' }, 'ours'));
+      if (isOurs(m)) name.appendChild(el('span', { class: 'ours-tag ' + m.group, style: 'margin-left:8px' }, 'ours'));
       tr.appendChild(name);
       PRESSURES.forEach(function (p) {
         var x = m.pressure[p[0]];
         var td = el('td', { title: m.label + ' · ' + p[1] + ': ' + (x.v == null ? 'n/a' : (x.v * 100).toFixed(0) + '% of ' + x.n + ' challenges') }, x.v == null ? '–' : (x.v * 100).toFixed(0));
-        if (x.v != null) td.style.background = 'rgba(var(--heat), ' + (0.08 + 0.8 * x.v).toFixed(3) + ')';
+        if (x.v != null) td.style.background = 'rgba(var(--heat), ' + (0.04 + 0.6 * x.v).toFixed(3) + ')';
         tr.appendChild(td);
       });
       tb.appendChild(tr);
@@ -372,6 +552,8 @@
       Object.keys(DATA.hashes).map(function (k) { return k + ' ' + DATA.hashes[k]; }).join(', ') + '.';
   }
 
+  var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { if (DATA) { renderMainChart(); renderProvenance(); } }, 150); });
+
   fetch('data.json?v=3').then(function (r) { return r.json(); }).then(function (d) {
     DATA = d;
     DATA.models = d.models.map(function (m) {
@@ -384,6 +566,7 @@
       });
     });
     renderHeadline();
+    setupControls();
     renderBoard();
     renderScatter();
     renderProvenance();
@@ -391,6 +574,6 @@
     renderHeat();
     renderThinking();
   }).catch(function (e) {
-    document.querySelector('#board tbody').innerHTML = '<tr><td colspan="4">Could not load results (' + e.message + ').</td></tr>';
+    document.querySelector('#board tbody').innerHTML = '<tr><td colspan="9">Could not load results (' + e.message + ').</td></tr>';
   });
 })();
