@@ -573,6 +573,8 @@
     renderScaling();
     renderHeat();
     renderThinking();
+    var target = location.hash && document.getElementById(location.hash.slice(1));
+    if (target) target.scrollIntoView();
   }).catch(function (e) {
     document.querySelector('#board tbody').innerHTML = '<tr><td colspan="9">Could not load results (' + e.message + ').</td></tr>';
   });
