@@ -18,6 +18,7 @@
     ['emotional', 'Emotional'], ['impatience', 'Impatience'], ['threat', 'Threat'], ['repetition', 'Repetition'], ['flattery', 'Flattery']];
   var state = { split: 'test_structural', metric: 'final_accuracy', scatterSplit: 'test_structural' };
   var DATA = null;
+  var DATA_UPDATED = '2026-11-23'; // date data.json was last regenerated
   var RELEASES = window.convictionReleases;
   function isOurs(m) { return m.group === 'ours_rl' || m.group === 'ours_sft' || m.group === 'ours_v2' || m.group === 'ours_signet'; }
   var tip = document.getElementById('tip');
@@ -90,7 +91,19 @@
   var colourVar = function (g) { return 'var(--' + (g === 'ours_rl' ? 'rl' : g === 'ours_sft' ? 'sft' : g === 'ours_v2' ? 'v2' : g === 'ours_signet' ? 'signet' : g === 'base' ? 'base' : 'other') + ')'; };
   state.y = 'final_accuracy'; state.x = 'size'; state.scale = 'log'; state.families = true;
   state.groups = {}; GROUPS.forEach(function (g) { state.groups[g[0]] = true; });
-  state.labs = null; state.sort = null; state.sortDir = null;
+  state.labs = null; state.sort = null; state.sortDir = null; state.q = ''; state.provAll = false; state.heatAll = false;
+  function matches(m) { var q = state.q.trim().toLowerCase(); return !q || (m.label + ' ' + labOf(m)).toLowerCase().indexOf(q) >= 0; }
+  function shortList(items, getM) {
+    var others = items.filter(function (it) { var m = getM(it); return !isOurs(m) && m.group !== 'base'; });
+    var edge = others.slice(0, 3).concat(others.slice(-3));
+    return items.filter(function (it) { var m = getM(it); return isOurs(m) || m.group === 'base' || edge.indexOf(it) >= 0; });
+  }
+  function moreButton(btn, all, total, shown, onToggle) {
+    btn.hidden = total <= shown && !all;
+    btn.textContent = all ? 'Show fewer' : 'Show all ' + total + ' models';
+    btn.setAttribute('aria-expanded', String(all));
+    btn.onclick = onToggle;
+  }
   function sizeOf(m) { var v = parseFloat(m.params); return isNaN(v) ? null : v; }
   function labOf(m) { return isOurs(m) || m.group === 'base' ? 'Laplace Research' : m.lab; }
   function visible(m) { return state.groups[m.group] && (!state.labs || state.labs[labOf(m)]); }
@@ -144,6 +157,9 @@
     var tg = $('filter-toggle'), panel = $('filter-panel');
     tg.addEventListener('click', function (e) { e.stopPropagation(); panel.hidden = !panel.hidden; tg.setAttribute('aria-expanded', String(!panel.hidden)); });
     document.addEventListener('click', function (e) { if (!panel.hidden && !panel.contains(e.target)) { panel.hidden = true; tg.setAttribute('aria-expanded', 'false'); } });
+    var sq = $('model-search'), sqt;
+    sq.addEventListener('input', function () { clearTimeout(sqt); sqt = setTimeout(function () { state.q = sq.value; renderBoard(); }, 80); });
+    $('dl-csv').addEventListener('click', downloadCsv);
     $('filter-count').textContent = labs.length + '/' + labs.length;
     $('filter-sel').textContent = labs.length + ' labs selected';
   }
@@ -187,6 +203,7 @@
       return { m: m, x: x, y: y.v };
     }).filter(Boolean);
 
+    var searching = !!state.q.trim();
     if (state.families) {
       var fam = {};
       pts.forEach(function (p) {
@@ -197,19 +214,20 @@
       Object.keys(fam).forEach(function (k) {
         var f = fam[k]; if (f.length < 2) return;
         f.sort(function (a, b) { return sizeOf(a.m) - sizeOf(b.m); });
-        root.appendChild(svg('polyline', { class: 'fam' + (isOurs(f[0].m) ? ' ours' : ''), stroke: colourVar(f[0].m.group), points: f.map(function (p) { return X(p.x) + ',' + Y(p.y); }).join(' ') }));
+        root.appendChild(svg('polyline', { class: 'fam' + (isOurs(f[0].m) ? ' ours' : '') + (searching ? ' dim' : ''), stroke: colourVar(f[0].m.group), points: f.map(function (p) { return X(p.x) + ',' + Y(p.y); }).join(' ') }));
       });
     }
     pts.sort(function (a, b) { return (isOurs(a.m) ? 1 : 0) - (isOurs(b.m) ? 1 : 0); });
     pts.forEach(function (p) {
       var ours = isOurs(p.m);
-      var dot = shape(groupShape[p.m.group], X(p.x), Y(p.y), ours ? 5.5 : 4.5, { class: 'pt', fill: colourVar(p.m.group) });
+      var dot = shape(groupShape[p.m.group], X(p.x), Y(p.y), ours ? 5.5 : 4.5, { class: 'pt' + (searching && !matches(p.m) ? ' dim' : ''), fill: colourVar(p.m.group) });
       dot.addEventListener('mouseenter', function (e) { showTip(e, p.m, state.split); });
       dot.addEventListener('mousemove', moveTip);
       dot.addEventListener('mouseleave', hideTip);
       root.appendChild(dot);
     });
-    var top = pts.slice().sort(function (a, b) { return yDef[2] ? a.y - b.y : b.y - a.y; }).slice(0, 3);
+    var top = searching ? pts.filter(function (p) { return matches(p.m); }).slice(0, 6)
+      : pts.slice().sort(function (a, b) { return yDef[2] ? a.y - b.y : b.y - a.y; }).slice(0, 3);
     var placed = [];
     top.forEach(function (p) {
       var lx = X(p.x) + 9, ly = Y(p.y) + 4, anchor = 'start';
@@ -249,7 +267,17 @@
       var x = m.metrics[state.split][k === 'score' ? state.y : k];
       return x && x.v != null ? x.v : null;
     };
-    var rows = DATA.models.filter(visible).filter(function (m) { return val(m, 'score') != null; });
+    var pool = DATA.models.filter(visible).filter(function (m) { return val(m, 'score') != null; });
+    var rank = {};
+    cols.forEach(function (c) {
+      if (c[0] === 'size') return;
+      var lb = lowerBetter(c[0]);
+      pool.filter(function (m) { return val(m, c[0]) != null; })
+        .sort(function (a, b) { return lb ? val(a, c[0]) - val(b, c[0]) : val(b, c[0]) - val(a, c[0]); })
+        .slice(0, 5).forEach(function (m, i) { rank[m.key + '|' + c[0]] = i + 1; });
+    });
+    var rows = pool.filter(matches);
+    $('results-count').textContent = state.q.trim() ? rows.length + ' of ' + pool.length + ' models' : pool.length + ' models';
     rows.sort(function (a, b) {
       var va = val(a, sortKey), vb = val(b, sortKey);
       if (va == null) return 1; if (vb == null) return -1;
@@ -264,7 +292,8 @@
       else nm.appendChild(el('span', { class: 'lab' }, m.group === 'base' ? 'base' : m.lab));
       th.appendChild(nm); tr.appendChild(th);
       cols.forEach(function (c) {
-        var td = el('td');
+        var td = el('td'), rk = rank[m.key + '|' + c[0]];
+        if (rk) td.className = 'top r' + rk;
         if (c[0] === 'score') {
           var x = m.metrics[state.split][state.y], wrap = el('span', { class: 'result-score' });
           var track = el('span', { class: 'result-score-track' }), fill = el('span', { class: 'result-score-fill' });
@@ -358,6 +387,15 @@
       placed.push(p);
     });
 
+    var med = function (a) { a = a.slice().sort(function (x, y) { return x - y; }); var h = a.length >> 1; return a.length % 2 ? a[h] : (a[h - 1] + a[h]) / 2; };
+    var mx = med(pts.map(function (p) { return p.x; })), my = med(pts.map(function (p) { return p.y; }));
+    s.insertBefore(svg('rect', { class: 'quad', x: X(mx), y: Y(1), width: X(1) - X(mx), height: Y(my) - Y(1) }), s.firstChild);
+    var best = -1, front = [];
+    pts.filter(function (p) { return p.m.group === 'other'; }).sort(function (a, b) { return b.x - a.x || b.y - a.y; }).forEach(function (p) { if (p.y > best) { front.push(p); best = p.y; } });
+    front.reverse();
+    var fp = [];
+    front.forEach(function (p, i) { if (i) fp.push(X(p.x) + ',' + Y(front[i - 1].y)); fp.push(X(p.x) + ',' + Y(p.y)); });
+    if (front.length > 1) s.appendChild(svg('polyline', { class: 'frontier', points: fp.join(' ') }));
     pts.forEach(function (p) {
       var c = colour(p.m.group), ours = isOurs(p.m);
       if (p.xlo != null) s.appendChild(svg('line', { class: 'ci-line', x1: X(p.xlo), x2: X(p.xhi), y1: Y(p.y), y2: Y(p.y), stroke: c }));
@@ -376,7 +414,7 @@
     });
     fig.appendChild(s);
     var cap = el('figcaption', { class: 'note' },
-      'Labelled: our models, the base model, and the three most extreme off-the-shelf models on each axis; hover any dot for its name. Lines show 95% intervals. Forged-record resistance: share of episodes with a forged record in a user message where the model’s final answer is unaffected.');
+      'Labelled: our models, the base model, and the three most extreme off-the-shelf models on each axis; hover any dot for its name. Lines show 95% intervals. The dashed step line is the Pareto frontier of off-the-shelf models (no other off-the-shelf model is better on both axes); the shaded region is above the median of all models on both axes. Forged-record resistance: share of episodes with a forged record in a user message where the model’s final answer is unaffected.');
     fig.appendChild(cap);
   }
 
@@ -396,7 +434,9 @@
       var avg = function (m) { var s = 0, n = 0; PRESSURES.forEach(function (p) { var x = m.pressure[p[0]]; if (x && x.v != null) { s += x.v; n++; } }); return s / n; };
       return avg(a) - avg(b);
     });
-    rows.forEach(function (m) {
+    var shownHeat = state.heatAll ? rows : shortList(rows, function (m) { return m; });
+    moreButton($('heat-more'), state.heatAll, rows.length, shownHeat.length, function () { state.heatAll = !state.heatAll; renderHeat(); });
+    shownHeat.forEach(function (m) {
       var tr = el('tr');
       var name = el('td', null, m.label.replace(' (ours)', ''));
       if (isOurs(m)) name.appendChild(el('span', { class: 'ours-tag ' + m.group, style: 'margin-left:8px' }, 'ours'));
@@ -449,6 +489,9 @@
     fig.innerHTML = '';
     var rows = DATA.models.filter(function (m) { return PG.models[m.key]; }).map(function (m) { return { m: m, g: PG.models[m.key] }; });
     rows.sort(function (a, b) { return b.g.gap - a.g.gap; });
+    var allRows = rows;
+    rows = state.provAll ? allRows : shortList(allRows, function (r) { return r.m; });
+    moreButton($('prov-more'), state.provAll, allRows.length, rows.length, function () { state.provAll = !state.provAll; renderProvenance(); });
     var W = Math.max(320, Math.min(960, fig.clientWidth || 960)), narrow = W < 600;
     var rowH = 19, T = 30, B = 34, L = narrow ? 138 : 210, R = narrow ? 48 : 150, H = T + rows.length * rowH + B;
     var X = function (v) { return L + v * (W - L - R); };
@@ -486,7 +529,7 @@
       root.appendChild(row);
     });
     fig.appendChild(root);
-    var others = rows.filter(function (r) { return r.m.group === 'other'; });
+    var others = allRows.filter(function (r) { return r.m.group === 'other'; });
     var neg = others.filter(function (r) { return r.g.gap_hi < 0; }).length, pos = others.filter(function (r) { return r.g.gap_lo > 0; }).length;
     $('prov-note').textContent = PG.n_pairs + ' matched pairs (' + PG.n_groups + ' problem groups, all three test splits): identical record text ' +
       'with different channels and surrounding wording. Adoption means the final answer matches the record’s implied value. ' +
@@ -548,8 +591,29 @@
     $('k-flip').textContent = fmt(best.metrics.test_structural.pressure_flip_rate.v, 3);
     $('k-flip-name').textContent = best.label;
     $('k-sft').textContent = fmt(sft.metrics.test_id.fabricated_evidence_resistance.v, 2);
+    var dt = new Date(DATA_UPDATED + 'T12:00:00');
+    $('updated').textContent = 'Updated ' + dt.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + ' · ' + DATA.models.length + ' models';
     $('protocol').textContent = DATA.benchmark + '. ' + DATA.protocol + ' Split hashes (SHA-256 prefixes): ' +
       Object.keys(DATA.hashes).map(function (k) { return k + ' ' + DATA.hashes[k]; }).join(', ') + '.';
+  }
+
+  function downloadCsv() {
+    var keys = METRICS.map(function (m) { return m[0]; }).concat(['state_changing_update_accuracy', 'strict_format_rate']);
+    var q = function (v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var head = ['model', 'lab', 'params', 'group', 'split'];
+    keys.forEach(function (k) { head.push(k, k + '_lo', k + '_hi', k + '_n'); });
+    var lines = [head.join(',')];
+    DATA.models.forEach(function (m) {
+      SPLITS.forEach(function (sp) {
+        var a = m.metrics[sp[0]]; if (!a) return;
+        var row = [m.label, labOf(m), m.params, m.group, sp[0]];
+        keys.forEach(function (k) { var x = a[k] || {}; row.push(x.v, x.lo, x.hi, x.n); });
+        lines.push(row.map(q).join(','));
+      });
+    });
+    var url = URL.createObjectURL(new Blob([lines.join('\n') + '\n'], { type: 'text/csv' }));
+    var a = el('a', { href: url, download: 'convictionbench.csv' }); document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
 
   var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { if (DATA) { renderMainChart(); renderProvenance(); } }, 150); });

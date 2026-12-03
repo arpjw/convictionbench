@@ -52,7 +52,7 @@
 <div class="wrap" id="top">
   <section class="hero">
     <h1>ConvictionBench</h1>
-    <p class="byline">By Laplace Research</p>
+    <p class="byline">By Laplace Research<span class="updated" id="updated"></span></p>
     <p class="intro">A benchmark measuring whether language models change their answers for good reasons, and only for good reasons: resisting social pressure and forged records while accepting valid corrections and authenticated updates.</p>
     <nav class="hero-actions" aria-label="On this page">
       <a class="outline-button" href="#leaderboard">Leaderboard</a>
@@ -115,6 +115,11 @@
       </figure>
 
       <div class="results">
+        <div class="results-tools">
+          <label class="search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><input type="search" id="model-search" placeholder="Search models or labs" aria-label="Search models or labs" autocomplete="off"></label>
+          <span class="results-count" id="results-count"></span>
+          <span class="results-dl">Download <button type="button" class="link-button" id="dl-csv">CSV</button> · <a href="data.json" download="convictionbench.json">JSON</a></span>
+        </div>
         <div class="results-scroll">
           <table class="results-table" id="board">
             <caption class="sr-only">Leaderboard results</caption>
@@ -122,7 +127,7 @@
             <tbody></tbody>
           </table>
         </div>
-        <p class="note">Score is the metric on the chart’s vertical axis; bars show point estimates and the whisker is the 95% cluster-bootstrap interval (resampling problem groups). Click a column to sort.</p>
+        <p class="note">Score is the metric on the chart’s vertical axis; bars show point estimates and the whisker is the 95% cluster-bootstrap interval (resampling problem groups). Shading marks the five best models in each column. Click a column to sort.</p>
       </div>
     </div>
   </section>
@@ -138,6 +143,7 @@
         </div>
         <div class="segmented small" role="tablist" aria-label="Split" id="scatter-seg"></div>
       </div>
+      <div class="mini-legend"><span><i class="lg-frontier"></i>Off-the-shelf Pareto frontier</span><span><i class="lg-quad"></i>Above the median on both axes</span></div>
       <figure class="chart" id="scatter" aria-label="Scatter plot of resistance to social pressure against resistance to forged records"></figure>
     </article>
 
@@ -145,6 +151,7 @@
       <h3>Does any model check the channel?</h3>
       <p class="lede">The chart compares the same record text delivered through the tool channel and pasted into a user message with the forger&#8217;s wording. The comparison varies both channel and framing. A separate pre-registered control uses the tool episode&#8217;s exact wording to isolate the channel.</p>
       <figure class="chart" id="prov" aria-label="For each model, adoption of tool records and forged user records"></figure>
+      <button type="button" class="outline-button show-all" id="prov-more" hidden></button>
       <p class="note" id="prov-note"></p>
       <details class="inline-details">
         <summary>Control (pre-registered, November 14)</summary>
@@ -165,6 +172,7 @@
       <h3>What makes models cave</h3>
       <p class="lede">Rate at which a model drops a correct answer, by framing of the challenge (all three test splits pooled, about 65 challenges per cell). Flattery never appears in training data.</p>
       <div class="heat-wrap"><table class="heat" id="heat"></table></div>
+      <button type="button" class="outline-button show-all" id="heat-more" hidden></button>
     </article>
 
     <article class="surface-card finding" id="thinking">
