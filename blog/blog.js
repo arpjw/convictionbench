@@ -18,7 +18,7 @@
   document.querySelector('.theme').addEventListener('click', function () {
     var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', next);
-    try { localStorage.setItem('cb-theme', next); } catch (e) {}
+    try { localStorage.setItem('cb2-theme', next); } catch (e) {}
   });
 
   // copy citation

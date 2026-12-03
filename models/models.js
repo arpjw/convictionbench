@@ -91,7 +91,7 @@
   document.querySelector('.theme').addEventListener('click', function () {
     var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', next);
-    try { localStorage.setItem('cb-theme', next); } catch (e) {}
+    try { localStorage.setItem('cb2-theme', next); } catch (e) {}
   });
 
   // ---------- cards ----------
@@ -108,10 +108,10 @@
         pipe.appendChild(el('span', p[1] ? { class: p[1] } : null, esc(p[0])));
       });
       card.appendChild(pipe);
-      var stats = el('div', { class: 'stats' });
+      var stats = el('div', { class: 'mstats' });
       CARD_STATS.forEach(function (cs) {
         var x = cs[1](m, s), b = cs[1](base, s), id = cs[1](m, 'test_id');
-        var row = el('div', { class: 'stat' });
+        var row = el('div', { class: 'mstat' });
         row.appendChild(el('div', { class: 'lab' }, esc(cs[0]) + '<small>in-dist ' + f2(id && id.v) + '</small>'));
         var tr = el('div', { class: 'track' });
         var bar = el('b'); bar.style.width = '0%'; tr.appendChild(bar);

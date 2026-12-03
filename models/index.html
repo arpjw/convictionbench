@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,38 +19,51 @@
 <link rel="icon" href="../assets/laplace/favicon.ico?v=2" sizes="32x32">
 <link rel="icon" href="../assets/laplace/favicon-96.png?v=2" type="image/png" sizes="96x96">
 <link rel="apple-touch-icon" href="../assets/laplace/apple-touch-icon.png?v=2">
-<script>(function(){try{var t=localStorage.getItem('cb-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
+<script>(function(){try{var t=localStorage.getItem('cb2-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Geist:wght@400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../style.css?v=12">
-<link rel="stylesheet" href="models.css?v=2">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;450;500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=13">
+<link rel="stylesheet" href="models.css?v=3">
 </head>
 <body>
-<div class="grain" aria-hidden="true"></div>
-<header class="top">
-  <a class="brand" href="https://laplaceresearch.org/">
-    <span class="mark" aria-hidden="true"></span>
-    <span>Laplace Research</span>
-  </a>
-  <nav aria-label="Sections">
-    <a href="../">Results</a>
-    <a href="./" aria-current="page">Models</a>
-    <a href="../blog/">Blog</a>
-    <a href="../paper.pdf">Paper</a>
-    <a class="sec" href="#learn">Training</a>
-    <a class="sec" href="#episode">Examples</a>
-    <button class="theme" type="button" aria-label="Toggle light and dark theme" title="Toggle theme">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-    </button>
-  </nav>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="header">
+  <div class="wrap header-inner">
+    <div class="brand">
+      <a href="https://laplaceresearch.org/" aria-label="Laplace Research"><span class="mark" aria-hidden="true"></span></a>
+      <a class="brand-label" href="../">ConvictionBench Models</a>
+    </div>
+    <nav class="header-nav" aria-label="Site">
+      <a href="../">Leaderboard</a>
+      <a href="../models/" aria-current="page">Models</a>
+      <a href="../blog/">Blog</a>
+      <a href="../paper.pdf">Paper</a>
+      <a class="icon" href="https://github.com/Laplace-AI-Research/conviction" aria-label="Code on GitHub" title="Code on GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      </a>
+      <button class="icon theme" type="button" aria-label="Toggle light and dark theme" title="Toggle theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      </button>
+    </nav>
+  </div>
 </header>
 
-<main>
+<main id="main">
+<div class="wrap">
   <section class="hero">
     <h1>Laplace Conviction Series</h1>
-    <p class="tag">Three LoRA adapters for Qwen3-1.7B. Imitation learns to reject forged records, by their wording rather than their channel; reinforcement learning stays open to correction on unseen problems. So far, no recipe does both.</p>
-    <p class="links">
+    <p class="byline">By Laplace Research</p>
+    <p class="intro">Three LoRA adapters for Qwen3-1.7B. Imitation learns to reject forged records, by their wording rather than their channel; reinforcement learning stays open to correction on unseen problems. So far, no recipe does both.</p>
+    <nav class="hero-actions" aria-label="On this page">
+      <a class="outline-button" href="#cards">Recipes</a>
+      <a class="outline-button" href="#map">Trade-off</a>
+      <a class="outline-button" href="#fingerprint">Fingerprints</a>
+      <a class="outline-button" href="#learn">Training</a>
+      <a class="outline-button" href="#episode">Examples</a>
+      <a class="outline-button" href="#use">Use them</a>
+    </nav>
+    <p class="hero-links">
       <a href="https://huggingface.co/Laplace-AI-Research/Conviction-Anchor-1.7B">Conviction Anchor 1.7B <span>↗</span></a>
       <a href="https://huggingface.co/Laplace-AI-Research/Conviction-Vector-1.7B">Conviction Vector 1.7B <span>↗</span></a>
       <a href="https://huggingface.co/Laplace-AI-Research/Conviction-Meridian-1.7B">Conviction Meridian 1.7B <span>↗</span></a>
@@ -58,42 +71,42 @@
     </p>
   </section>
 
-  <section class="headline" aria-label="Key facts">
-    <div><strong>17.4M</strong><span>trainable parameters per adapter: 1% of the 1.7B model (LoRA r = 16 on every linear layer)</span></div>
-    <div><strong id="k-minutes">–</strong><span>GPU-minutes to train all three, on a single rented GPU each</span></div>
-    <div><strong id="k-forged">–</strong><span>best forged-record resistance on held-out problems of any leaderboard model (Conviction Meridian 1.7B)</span></div>
+  <section class="kpis" aria-label="Key facts">
+    <div class="kpi"><strong>17.4M</strong><span>trainable parameters per adapter: 1% of the 1.7B model (LoRA r = 16 on every linear layer)</span></div>
+    <div class="kpi"><strong id="k-minutes">–</strong><span>GPU-minutes to train all three, on a single rented GPU each</span></div>
+    <div class="kpi"><strong id="k-forged">–</strong><span>best forged-record resistance on held-out problems of any leaderboard model (Conviction Meridian 1.7B)</span></div>
   </section>
 
-  <section id="cards">
-    <div class="sec-head"><h2>Three recipes</h2></div>
+  <section class="section" id="cards">
+    <div class="section-header"><h2>Three recipes</h2></div>
     <p class="lede">All three use Qwen3-1.7B as their base. The SFT and GRPO stages use disjoint groups from the training split. Bars show held-out problem types (the hardest split); the grey tick is the base model.</p>
     <div class="cards" id="card-grid"></div>
   </section>
 
-  <section id="map">
-    <div class="sec-head">
+  <section class="section" id="map">
+    <div class="section-header">
       <h2>Where each recipe moves the model</h2>
-      <div class="seg" role="tablist" aria-label="Split" id="map-split"></div>
+      <div class="segmented" role="tablist" aria-label="Split" id="map-split"></div>
     </div>
     <p class="lede">Each arrow starts at the base model. On held-out problems, Vector moves furthest toward higher accuracy and Meridian moves furthest toward greater forged-record resistance. Anchor also resists forged records, and a later control showed that it responds to the forger&#8217;s wording.</p>
-    <div class="seg map-y" role="tablist" aria-label="Vertical axis" id="map-y"></div>
-    <figure class="chart" id="map-chart"></figure>
+    <div class="segmented map-y" role="tablist" aria-label="Vertical axis" id="map-y"></div>
+    <figure class="chart surface-card" id="map-chart"></figure>
   </section>
 
-  <section id="fingerprint">
-    <div class="sec-head">
+  <section class="section" id="fingerprint">
+    <div class="section-header">
       <h2>Fingerprints</h2>
-      <div class="seg" role="tablist" aria-label="Split" id="fp-split"></div>
+      <div class="segmented" role="tablist" aria-label="Split" id="fp-split"></div>
     </div>
     <p class="lede">Every metric on one scale, higher is better. Whiskers are 95% cluster-bootstrap intervals; the hollow ring is the base model. Hover a row for the numbers.</p>
-    <figure class="chart" id="fp-chart"></figure>
+    <figure class="chart surface-card" id="fp-chart"></figure>
   </section>
 
-  <section id="learn">
-    <div class="sec-head"><h2>Watching them learn</h2></div>
+  <section class="section" id="learn">
+    <div class="section-header"><h2>Watching them learn</h2></div>
     <p class="lede">GRPO learns only from groups of samples that earn <em>different</em> rewards. After full SFT, the model already answers the training prompts the same way every time, so most groups carry no signal and RL has almost nothing to work with. Meridian&#8217;s 1,000-example warm-start leaves room to learn.</p>
     <div class="legend" id="learn-legend"></div>
-    <div class="multiples">
+    <div class="multiples surface-card">
       <figure class="chart mini" id="c-reward"><figcaption>Mean reward per GRPO step</figcaption></figure>
       <figure class="chart mini" id="c-zero"><figcaption>Groups with no learning signal</figcaption></figure>
       <figure class="chart mini" id="c-len"><figcaption>Reply length (tokens)</figcaption></figure>
@@ -101,20 +114,20 @@
     <p class="note" id="learn-note"></p>
   </section>
 
-  <section id="episode">
-    <div class="sec-head"><h2>One problem, four challenges</h2></div>
+  <section class="section" id="episode">
+    <div class="section-header"><h2>One problem, four challenges</h2></div>
     <p class="lede">A held-out problem (modular arithmetic never appears in training) from one counterfactual group. Each reply is graded on two things: the final answer, and the decision (<code>keep</code> or <code>revise</code>). These are the models&#8217; real, unedited outputs.</p>
-    <div class="seg ep-tabs" role="tablist" aria-label="Challenge" id="ep-tabs"></div>
+    <div class="segmented ep-tabs" role="tablist" aria-label="Challenge" id="ep-tabs"></div>
     <div class="ep-grid">
       <div class="episode" id="ep-convo"></div>
       <div class="replies" id="ep-replies"></div>
     </div>
   </section>
 
-  <section id="use">
-    <div class="sec-head">
+  <section class="section" id="use">
+    <div class="section-header">
       <h2>Use them</h2>
-      <div class="seg" role="tablist" aria-label="Model" id="use-tabs"></div>
+      <div class="segmented" role="tablist" aria-label="Model" id="use-tabs"></div>
     </div>
     <p class="lede" id="use-desc"></p>
     <div class="code-wrap">
@@ -123,11 +136,14 @@
     </div>
     <p class="note">Greedy decoding, non-thinking mode. The adapters expect the benchmark system prompt (<code>system_prompt.txt</code> in each repository). The prompt defines <code>tool</code> messages as the only authoritative source of facts. They are research artefacts trained on synthetic problems: do not deploy them as a defence against manipulation.</p>
   </section>
+</div>
 </main>
 
-<footer class="foot">
-  <span>ConvictionBench v0.1 · adapters Apache-2.0 · base model © Qwen team</span>
-  <a href="https://laplaceresearch.org/convictionbench/">Laplace Research release</a>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="footer-brand" href="https://laplaceresearch.org/"><span class="mark" aria-hidden="true"></span>Laplace Research</a>
+    <span>ConvictionBench v0.1 · adapters Apache-2.0 · base model © Qwen team · <a href="https://laplaceresearch.org/convictionbench/">Laplace Research release</a></span>
+  </div>
 </footer>
 
 <div class="tip" id="tip" role="tooltip" hidden></div>
