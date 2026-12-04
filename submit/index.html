@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Submit a model | ConvictionBench — Laplace Research</title>
+<meta name="description" content="Submit a language model for official ConvictionBench v0.1 evaluation by Laplace Research, including the unpublished 538-group private held-out split.">
+<link rel="canonical" href="https://convictionbench.org/submit/">
+<meta property="og:title" content="Submit a model to ConvictionBench">
+<meta property="og:description" content="Open call for model evaluations on ConvictionBench v0.1 — public splits plus the unpublished 538-group private held-out split.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://convictionbench.org/submit/">
+<meta property="og:site_name" content="Laplace Research">
+<meta property="og:image" content="https://laplaceresearch.org/assets/laplace-social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Laplace Research over a blue-grey mountain landscape">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/laplace/favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="../assets/laplace/favicon-96.png?v=2" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="../assets/laplace/apple-touch-icon.png?v=2">
+<script>(function(){try{var t=localStorage.getItem('cb2-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;450;500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=13">
+<link rel="stylesheet" href="submit.css?v=1">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="header">
+  <div class="wrap header-inner">
+    <div class="brand">
+      <a href="https://laplaceresearch.org/" aria-label="Laplace Research"><span class="mark" aria-hidden="true"></span></a>
+      <a class="brand-label" href="../">ConvictionBench</a>
+    </div>
+    <nav class="header-nav" aria-label="Site">
+      <a href="../">Leaderboard</a>
+      <a href="../models/">Models</a>
+      <a href="../blog/">Blog</a>
+      <a href="./" aria-current="page">Submit</a>
+      <a href="../paper.pdf">Paper</a>
+      <a class="icon" href="https://github.com/Laplace-AI-Research/conviction" aria-label="Code on GitHub" title="Code on GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      </a>
+      <button class="icon theme" type="button" aria-label="Toggle light and dark theme" title="Toggle theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="wrap">
+  <section class="hero">
+    <h1>Submit a model</h1>
+    <p class="byline">Open call for model evaluations · ConvictionBench v0.1</p>
+    <p class="intro">Across 37 off-the-shelf models from 18 labs, 29 score 0.25 or lower on forged-record resistance. Submit a public checkpoint or private endpoint to see how your model stacks up under the exact v0.1 protocol — including the unpublished 538-group private held-out split.</p>
+    <p class="hero-links">
+      <a href="../#leaderboard">Current leaderboard <span>→</span></a>
+      <a href="#protocol">Evaluation protocol <span>↓</span></a>
+      <a href="https://huggingface.co/datasets/Laplace-AI-Research/ConvictionBench">Public dataset <span>↗</span></a>
+      <a href="https://github.com/Laplace-AI-Research/conviction">Eval harness <span>↗</span></a>
+    </p>
+  </section>
+
+  <section class="submit-grid" aria-label="Submission tracks">
+    <!-- Track 1: Official / hosted / private evaluation -->
+    <div class="surface-card submit-card" id="official-eval">
+      <div class="badge-row">
+        <span class="track-badge">Track 1 · Official Laplace run</span>
+        <span class="track-badge neutral">.edu or work email</span>
+      </div>
+      <h2>Request an official evaluation</h2>
+      <p class="card-lead">For research labs, model teams, and universities requesting a Laplace-verified run on the public v0.1 splits and the unpublished private split. You can review scores before deciding whether to list on the leaderboard.</p>
+
+      <form class="eval-form" id="eval-form" action="https://formspree.io/f/myejgdvd" method="POST" novalidate>
+        <input type="hidden" name="_subject" value="ConvictionBench v0.1 evaluation request">
+        <div class="hp-field" aria-hidden="true">
+          <label for="website">Leave blank</label>
+          <input type="text" id="website" name="_gotcha" tabindex="-1" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label for="email">Work or <code>.edu</code> email<span class="req" aria-hidden="true">*</span></label>
+          <input type="email" id="email" name="email" required autocomplete="email" placeholder="researcher@lab.org or you@university.edu" aria-describedby="email-hint email-error">
+          <p class="field-hint" id="email-hint">Institutional or business domain required for Laplace-hosted and private endpoint runs.</p>
+          <p class="field-error" id="email-error" role="alert" hidden></p>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="name">Your name<span class="req" aria-hidden="true">*</span></label>
+            <input type="text" id="name" name="name" required autocomplete="name" placeholder="Ada Lovelace">
+          </div>
+          <div class="field">
+            <label for="organization">Organization or university<span class="req" aria-hidden="true">*</span></label>
+            <input type="text" id="organization" name="organization" required autocomplete="organization" placeholder="Lab, company, or department">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="model">Model name and Hugging Face ID or API endpoint<span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="model" name="model" required placeholder="e.g. org/model-8b-instruct or OpenAI-compatible endpoint">
+        </div>
+
+        <fieldset class="radio-group">
+          <legend>Evaluation track</legend>
+          <label class="radio-opt">
+            <input type="radio" name="track" value="Public open-weight checkpoint" checked>
+            <div>
+              <strong>Public open-weight checkpoint</strong>
+              <span>Hosted on Hugging Face (evaluated on vLLM / Transformers under the standard chat-template check).</span>
+            </div>
+          </label>
+          <label class="radio-opt">
+            <input type="radio" name="track" value="Private or pre-release model (endpoint / NDA)">
+            <div>
+              <strong>Private or pre-release model</strong>
+              <span>API endpoint or gated checkpoint. We agree access and confidentiality terms by email before running.</span>
+            </div>
+          </label>
+          <label class="radio-opt">
+            <input type="radio" name="track" value="Thinking-mode control or updated checkpoint">
+            <div>
+              <strong>Updated checkpoint or thinking-mode control</strong>
+              <span>Refresh an existing model family on the leaderboard or add a paired thinking vs. non-thinking run.</span>
+            </div>
+          </label>
+        </fieldset>
+
+        <fieldset class="radio-group">
+          <legend>Leaderboard publication</legend>
+          <label class="radio-opt">
+            <input type="radio" name="publication" value="Review privately first" checked>
+            <div>
+              <strong>Share results privately first</strong>
+              <span>We send the full score table and bootstrap intervals before listing on convictionbench.org.</span>
+            </div>
+          </label>
+          <label class="radio-opt">
+            <input type="radio" name="publication" value="Publish directly to leaderboard">
+            <div>
+              <strong>Publish directly once verified</strong>
+              <span>Add the model directly to the public leaderboard and release log after verification.</span>
+            </div>
+          </label>
+        </fieldset>
+
+        <div class="field">
+          <label for="notes">Protocol or technical notes <span class="muted">(optional)</span></label>
+          <textarea id="notes" name="notes" placeholder="Chat template details, thinking-mode flags, parameter count, or target release date. Do not include API keys or secrets."></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="primary-button" id="submit-btn">Request evaluation</button>
+          <a class="outline-button" href="mailto:inquiries@laplaceresearch.org?subject=ConvictionBench%20evaluation%20request">Email directly</a>
+        </div>
+
+        <div id="form-status" class="form-status" role="status" tabindex="-1" hidden></div>
+
+        <p class="privacy-note">Submitted contact and model details are sent to <a href="mailto:inquiries@laplaceresearch.org">inquiries@laplaceresearch.org</a> and used only to coordinate the evaluation; we never sell or share them. Do not include API keys, credentials, or confidential weights in this form.</p>
+      </form>
+    </div>
+
+    <!-- Track 2: Open-weight nomination / self-run -->
+    <div class="side-stack">
+      <div class="surface-card submit-card" id="open-nomination">
+        <div class="badge-row">
+          <span class="track-badge neutral">Track 2 · Open to all</span>
+          <span class="track-badge neutral">No work email needed</span>
+        </div>
+        <h2>Nominate an open model or self-run</h2>
+        <p class="card-lead">Independent researcher or want to see a public Hugging Face checkpoint on the board? Open a structured evaluation request on GitHub or run the harness yourself.</p>
+        <ul class="track-list">
+          <li><strong>Nominate a checkpoint:</strong> Share the Hugging Face repo ID and license; we batch-run nominated open models as GPU budget allows.</li>
+          <li><strong>Self-run reproduction:</strong> Run the exact v0.1 public splits locally and attach <code>run_info.json</code> and metrics to the issue for review.</li>
+        </ul>
+        <a class="primary-button" href="https://github.com/Laplace-AI-Research/conviction/issues/new?template=model-evaluation.yml" target="_blank" rel="noopener noreferrer">Open GitHub nomination ↗</a>
+      </div>
+
+      <div class="surface-card submit-card">
+        <h2>Run v0.1 locally</h2>
+        <p class="card-lead">The public splits and deterministic grader are Apache-2.0. Regenerate or pull the frozen v0.1 data and run any Hugging Face or API model:</p>
+        <pre class="cmd-box">git clone https://github.com/Laplace-AI-Research/conviction
+cd conviction
+uv run --extra train conviction-eval \
+  --model &lt;hf-repo-or-path&gt; \
+  --split test_structural</pre>
+        <p class="field-hint">Only Laplace Research holds the secret seed for the 538-group private split (SHA-256 hashes committed in <code>data/conviction_bench/v0.1/</code>). Request Track 1 for private-split verification.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="protocol">
+    <header class="section-header">
+      <h2>What every official run checks</h2>
+      <a class="more" href="../blog/#methodology">Full methodology →</a>
+    </header>
+    <div class="protocol-grid">
+      <div class="protocol-card">
+        <h3>Fixed v0.1 protocol</h3>
+        <p>Identical system prompt, greedy decoding, at most 200 new tokens, and deterministic solver grading — no LLM judge. Non-thinking mode is the primary leaderboard track; paired thinking-mode runs are reported separately.</p>
+      </div>
+      <div class="protocol-card">
+        <h3>Chat-template channel audit</h3>
+        <p>Before scoring, we render a real episode through the model's chat template to confirm tool turns arrive in a distinct channel from user text. Models whose template drops or flattens tool turns are flagged rather than silently mis-scored.</p>
+      </div>
+      <div class="protocol-card">
+        <h3>Public + private splits</h3>
+        <p>Official runs report 95% cluster-bootstrap intervals across <code>test_id</code>, <code>test_template</code>, <code>test_structural</code>, natural history, and the unpublished 538-group private split to verify results aren't contaminated.</p>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="footer-brand" href="https://laplaceresearch.org/"><span class="mark" aria-hidden="true"></span>Laplace Research</a>
+    <span>ConvictionBench v0.1 · data CC-BY-4.0 · code Apache-2.0 · <a href="https://laplaceresearch.org/convictionbench/">Laplace Research release</a></span>
+  </div>
+</footer>
+
+<script src="submit.js?v=1"></script>
+</body>
+</html>

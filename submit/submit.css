@@ -1,0 +1,336 @@
+/* Submit a model page — extends ../style.css */
+
+.submit-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  margin-top: 36px;
+}
+
+.submit-card h2 {
+  font-size: 20px;
+  margin-bottom: 6px;
+}
+
+.submit-card .card-lead {
+  margin: 0 0 22px;
+  color: var(--body);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.track-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+  font: 500 11.5px var(--mono);
+  background: var(--pale);
+  color: var(--accent);
+}
+
+.track-badge.neutral {
+  background: var(--surface);
+  color: var(--muted);
+}
+
+/* Form */
+.eval-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font: 500 13px/1.3 var(--sans);
+  color: var(--fg);
+}
+
+.field label .req {
+  color: var(--accent);
+  margin-left: 2px;
+}
+
+.field input[type='text'],
+.field input[type='email'],
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--bg);
+  color: var(--fg);
+  font: 400 14px/1.4 var(--sans);
+  transition: border-color .15s, background .15s;
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 88px;
+}
+
+.field input:hover,
+.field select:hover,
+.field textarea:hover {
+  border-color: var(--line);
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--pale);
+}
+
+.field input[aria-invalid='true'] {
+  border-color: var(--bad);
+}
+
+.field-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.field-error {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--bad);
+  line-height: 1.45;
+}
+
+.radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.radio-group legend {
+  font: 500 13px/1.3 var(--sans);
+  color: var(--fg);
+  margin-bottom: 6px;
+  padding: 0;
+}
+
+.radio-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+
+.radio-opt:hover {
+  border-color: var(--line);
+  background: var(--surface);
+}
+
+.radio-opt input {
+  margin: 3px 0 0;
+  accent-color: var(--accent);
+}
+
+.radio-opt strong {
+  display: block;
+  font: 500 13.5px/1.35 var(--sans);
+  color: var(--fg);
+}
+
+.radio-opt span {
+  display: block;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.45;
+  margin-top: 2px;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 16px;
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+  background: var(--accent);
+  color: #ffffff;
+  font: 500 13.5px/1 var(--sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity .15s, transform .08s;
+}
+
+:root[data-theme='dark'] .primary-button {
+  color: #0b0b0c;
+}
+
+.primary-button:hover {
+  opacity: .9;
+}
+
+.primary-button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.privacy-note {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.form-status {
+  padding: 12px 14px;
+  border-radius: 6px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.form-status.ok {
+  border-color: color-mix(in srgb, var(--good) 45%, var(--border));
+  background: var(--pass-bg);
+  color: var(--fg);
+}
+
+.form-status.err {
+  border-color: color-mix(in srgb, var(--bad) 45%, var(--border));
+  background: var(--fail-bg);
+  color: var(--fg);
+}
+
+.form-status .status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* Side column */
+.side-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.track-list {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+}
+
+.track-list li {
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+  font-size: 13.5px;
+  color: var(--body);
+  line-height: 1.5;
+}
+
+.track-list li strong {
+  color: var(--fg);
+  font-weight: 500;
+}
+
+.cmd-box {
+  margin: 14px 0 16px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: 11.5px/1.6 var(--mono);
+  color: var(--body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.protocol-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.protocol-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+}
+
+.protocol-card h3 {
+  font-size: 15px;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.protocol-card p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--body);
+  line-height: 1.5;
+}
+
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+@media (max-width: 860px) {
+  .submit-grid {
+    grid-template-columns: 1fr;
+  }
+  .protocol-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .field-row {
+    grid-template-columns: 1fr;
+  }
+}
